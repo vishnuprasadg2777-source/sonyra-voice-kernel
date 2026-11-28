@@ -1,0 +1,220 @@
+{
+  "policy_version": "2.4.0",
+  "engine": "SONYRA-5Gate-Deterministic",
+  "protected_files": [
+    "policies/active_policy.json",
+    "sonyra_kernel.py",
+    "sonyra_2pc_fabric.py",
+    "policy_loader.py",
+    "audit_ledger.jsonl"
+  ],
+  "confidence_threshold": 0.75,
+  "max_context_tokens": 32000,
+  "replay_window_seconds": 300,
+  "profiles": {
+    "supply_chain": {
+      "label": "Supply Chain & Logistics",
+      "default_action": "RELEASE_STOCK",
+      "allowed_actions": [
+        "RELEASE_STOCK",
+        "TRANSFER_STOCK",
+        "HOLD_BATCH"
+      ],
+      "entities": {
+        "BATCH-A402": {
+          "name": "Batch A-402 Premium Grade",
+          "available_qty": 320,
+          "safety_stock_floor": 80,
+          "unit_price": 1200,
+          "base_margin_pct": 14.5,
+          "freight_penalty_per_100": 2.55
+        },
+        "SKU-B108": {
+          "name": "SKU-B108 Cold-Chain Crate",
+          "available_qty": 180,
+          "safety_stock_floor": 40,
+          "unit_price": 2400,
+          "base_margin_pct": 16.0,
+          "freight_penalty_per_100": 2.1
+        },
+        "LOT-C900": {
+          "name": "Lot C-900 Industrial Pallet",
+          "available_qty": 500,
+          "safety_stock_floor": 100,
+          "unit_price": 950,
+          "base_margin_pct": 13.8,
+          "freight_penalty_per_100": 1.8
+        }
+      },
+      "targets": [
+        "METRO-HUB",
+        "PORT-GATE-4",
+        "SOUTH-DEPOT",
+        "NORTH-DC"
+      ],
+      "constraints": {
+        "min_margin_pct": 12.0,
+        "max_credit_limit": 500000,
+        "max_single_qty": 400
+      }
+    },
+    "software_devops": {
+      "label": "Software & DevOps / SRE",
+      "default_action": "ROLLBACK_DEPLOY",
+      "allowed_actions": [
+        "ROLLBACK_DEPLOY",
+        "CAP_TRAFFIC",
+        "KILL_FEATURE_FLAG"
+      ],
+      "entities": {
+        "PAYMENT-SERVICE": {
+          "name": "payment-service (v4.18)",
+          "available_qty": 100,
+          "safety_stock_floor": 10,
+          "unit_price": 100,
+          "base_margin_pct": 99.9,
+          "freight_penalty_per_100": 1.2
+        },
+        "AUTH-GATEWAY": {
+          "name": "auth-gateway (v2.9)",
+          "available_qty": 100,
+          "safety_stock_floor": 15,
+          "unit_price": 100,
+          "base_margin_pct": 99.95,
+          "freight_penalty_per_100": 0.9
+        },
+        "CHECKOUT-API": {
+          "name": "checkout-api (v6.1)",
+          "available_qty": 100,
+          "safety_stock_floor": 10,
+          "unit_price": 100,
+          "base_margin_pct": 99.8,
+          "freight_penalty_per_100": 1.5
+        }
+      },
+      "targets": [
+        "PROD-US-EAST",
+        "PROD-AP-SOUTH",
+        "CANARY-POOL",
+        "STAGING"
+      ],
+      "constraints": {
+        "min_margin_pct": 98.5,
+        "max_credit_limit": 100000,
+        "max_single_qty": 50,
+        "max_error_budget_pct": 1.0
+      }
+    },
+    "ai_agent_ops": {
+      "label": "AI Agent Operations (MCP)",
+      "default_action": "APPROVE_AGENT_TOOL",
+      "allowed_actions": [
+        "APPROVE_AGENT_TOOL",
+        "THROTTLE_AGENT",
+        "REVOKE_TOKEN"
+      ],
+      "entities": {
+        "BILLING-AGENT": {
+          "name": "Autonomous Billing Agent",
+          "available_qty": 250,
+          "safety_stock_floor": 20,
+          "unit_price": 500,
+          "base_margin_pct": 15.0,
+          "freight_penalty_per_100": 2.0
+        },
+        "DISPATCH-AGENT": {
+          "name": "Logistics Dispatch Agent",
+          "available_qty": 300,
+          "safety_stock_floor": 50,
+          "unit_price": 800,
+          "base_margin_pct": 14.0,
+          "freight_penalty_per_100": 2.4
+        }
+      },
+      "targets": [
+        "PROD-MCP-GATEWAY",
+        "SANDBOX-CLUSTER",
+        "ENTERPRISE-ERP"
+      ],
+      "constraints": {
+        "min_margin_pct": 12.0,
+        "max_credit_limit": 250000,
+        "max_single_qty": 200
+      }
+    },
+    "finance_treasury": {
+      "label": "Finance & Treasury",
+      "default_action": "APPROVE_PAYMENT",
+      "allowed_actions": [
+        "APPROVE_PAYMENT",
+        "RELEASE_SETTLEMENT",
+        "HOLD_WIRE"
+      ],
+      "entities": {
+        "INV-8841": {
+          "name": "Vendor Settlement INV-8841",
+          "available_qty": 500,
+          "safety_stock_floor": 50,
+          "unit_price": 1000,
+          "base_margin_pct": 14.2,
+          "freight_penalty_per_100": 2.3
+        },
+        "TREASURY-POOL-A": {
+          "name": "Treasury Liquidity Pool A",
+          "available_qty": 400,
+          "safety_stock_floor": 100,
+          "unit_price": 1000,
+          "base_margin_pct": 15.5,
+          "freight_penalty_per_100": 1.9
+        }
+      },
+      "targets": [
+        "SWIFT-RAIL",
+        "SEPA-INSTANT",
+        "RTGS-SETTLEMENT"
+      ],
+      "constraints": {
+        "min_margin_pct": 12.0,
+        "max_credit_limit": 350000,
+        "max_single_qty": 300
+      }
+    },
+    "healthcare": {
+      "label": "Healthcare & Pharmacy",
+      "default_action": "RESTOCK_WARD",
+      "allowed_actions": [
+        "RESTOCK_WARD",
+        "TRANSFER_MEDS",
+        "QUARANTINE_LOT"
+      ],
+      "entities": {
+        "MED-INSULIN-04": {
+          "name": "Cold-Chain Insulin Pack 04",
+          "available_qty": 260,
+          "safety_stock_floor": 60,
+          "unit_price": 600,
+          "base_margin_pct": 14.8,
+          "freight_penalty_per_100": 2.6
+        },
+        "ICU-KIT-12": {
+          "name": "ICU Trauma Kit 12",
+          "available_qty": 150,
+          "safety_stock_floor": 40,
+          "unit_price": 1500,
+          "base_margin_pct": 15.2,
+          "freight_penalty_per_100": 2.2
+        }
+      },
+      "targets": [
+        "WARD-ICU-3",
+        "PHARMACY-MAIN",
+        "EMERGENCY-BAY"
+      ],
+      "constraints": {
+        "min_margin_pct": 12.0,
+        "max_credit_limit": 300000,
+        "max_single_qty": 180
+      }
+    }
+  }
+}
